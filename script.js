@@ -46,6 +46,52 @@ async function loadJSON(url) {
     }
 }
 
+function saveSettings() {
+    const settings = {
+        lang: currentLang,
+        theme: isDarkTheme ? 'dark' : 'light',
+        mode: gameMode,
+        symbol: playerSymbol,
+        scores: scores
+    };
+    localStorage.setItem('ticTacToeSettings', JSON.stringify(settings));
+}
+
+function loadSettings() {
+    const saved = localStorage.getItem('ticTacToeSettings');
+    if (saved) {
+        try {
+            const settings = JSON.parse(saved);
+            currentLang = settings.lang || currentLang;
+            isDarkTheme = settings.theme === 'dark';
+            gameMode = settings.mode || gameMode;
+            playerSymbol = settings.symbol || playerSymbol;
+            aiSymbol = playerSymbol === 'X' ? 'O' : 'X';
+            if (settings.scores) scores = settings.scores;
+            return true;
+        } catch (e) {
+            console.error('Failed to load settings:', e);
+        }
+    }
+    return false;
+}
+
+function detectBrowserSettings() {
+    if (loadSettings()) return;
+    
+    const browserLang = navigator.language || navigator.userLanguage;
+    if (browserLang) {
+        const langCode = browserLang.split('-')[0].toLowerCase();
+        if (languages.find(l => l.code === langCode)) {
+            currentLang = langCode;
+        }
+    }
+    
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        isDarkTheme = true;
+    }
+}
+
 async function init() {
     versionInfo = await loadJSON('version.json') || { version: 'v1.0.0 stable', github: 'https://github.com/mister-admin/tic-tac-toe' };
     document.getElementById('version-text').textContent = versionInfo.version;
@@ -58,21 +104,30 @@ async function init() {
         { code: 'ru', name: 'Русский', file: 'ru.json' }
     ];
 
-    const defaultLang = languages.find(l => l.code === 'en') || languages[0];
-    await loadLanguage(defaultLang.code);
+    detectBrowserSettings();
+    
+    if (isDarkTheme) {
+        document.body.classList.add('dark-theme');
+    }
+    
+    const langData = languages.find(l => l.code === currentLang) || languages.find(l => l.code === 'en') || languages[0];
+    await loadLanguage(langData.code, false);
 
     setupControls();
     
     cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+    
+    updateScoreboard();
 }
 
-async function loadLanguage(langCode) {
+async function loadLanguage(langCode, save = true) {
     currentLang = langCode;
     const langData = languages.find(l => l.code === langCode);
     if (langData) {
         translations = await loadJSON(`lang/${langData.file}`) || getDefaultTranslations();
     }
     updateUI();
+    if (save) saveSettings();
 }
 
 function getDefaultTranslations() {
@@ -107,6 +162,8 @@ function getDefaultTranslations() {
 }
 
 function setupControls() {
+    const t = translations;
+    
     const modeContainer = document.getElementById('mode-controls');
     modeContainer.innerHTML = `
         <button class="segment-btn ${gameMode === 'ai' ? 'active' : ''}" onclick="setMode('ai')" id="btn-ai">
@@ -115,7 +172,7 @@ function setupControls() {
                 <line x1="8" y1="21" x2="16" y2="21"></line>
                 <line x1="12" y1="17" x2="12" y2="21"></line>
             </svg>
-            <span data-key="ai">AI</span>
+            <span data-key="ai">${t.ai}</span>
         </button>
         <button class="segment-btn ${gameMode === 'pvp' ? 'active' : ''}" onclick="setMode('pvp')" id="btn-pvp">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -124,7 +181,7 @@ function setupControls() {
                 <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
             </svg>
-            <span data-key="pvp">1 vs 1</span>
+            <span data-key="pvp">${t.pvp}</span>
         </button>
     `;
 
@@ -159,13 +216,13 @@ function setupControls() {
                 <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
                 <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
             </svg>
-            <span data-key="light">Light</span>
+            <span data-key="light">${t.light}</span>
         </button>
         <button class="segment-btn ${isDarkTheme ? 'active' : ''}" onclick="setTheme('dark')" id="btn-dark">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
-            <span data-key="dark">Dark</span>
+            <span data-key="dark">${t.dark}</span>
         </button>
     `;
 
@@ -193,17 +250,13 @@ function updateUI() {
     document.getElementById('reset-btn').textContent = t.newGame;
     document.getElementById('label-draw').textContent = t.draw;
 
-    document.querySelectorAll('[data-key]').forEach(el => {
-        const key = el.getAttribute('data-key');
-        if (t[key]) el.textContent = t[key];
-    });
-
     updateScoreboard();
     updateStatus();
 }
 
 function toggleSettings() {
-    document.getElementById('settingsModal').classList.toggle('active');
+    const modal = document.getElementById('settingsModal');
+    modal.classList.toggle('active');
 }
 
 function closeSettingsOnBackdrop(event) {
@@ -215,6 +268,7 @@ function setTheme(theme) {
     document.body.classList.toggle('dark-theme', isDarkTheme);
     setupControls();
     updateUI();
+    saveSettings();
 }
 
 async function changeLanguage(langCode) {
@@ -226,6 +280,7 @@ function setMode(mode) {
     gameMode = mode;
     setupControls();
     document.getElementById('symbol-group').style.display = mode === 'ai' ? 'block' : 'none';
+    saveSettings();
     resetGame();
 }
 
@@ -233,6 +288,7 @@ function setSymbol(symbol) {
     playerSymbol = symbol;
     aiSymbol = symbol === 'X' ? 'O' : 'X';
     setupControls();
+    saveSettings();
     resetGame();
 }
 
@@ -303,29 +359,33 @@ function drawO(cell) {
     svg.setAttribute('class', 'mark-svg');
     svg.setAttribute('viewBox', '0 0 100 100');
     
-    const offset = () => (Math.random() - 0.5) * 8;
-    const curve = () => (Math.random() - 0.5) * 6;
+    const centerX = 50 + (Math.random() - 0.5) * 6;
+    const centerY = 50 + (Math.random() - 0.5) * 6;
+    const radiusX = 22 + (Math.random() - 0.5) * 4;
+    const radiusY = 22 + (Math.random() - 0.5) * 4;
+    const rotation = (Math.random() - 0.5) * 10;
     
-    const x = 20 + offset();
-    const y = 20 + offset();
-    const size = 60 + offset();
-    const radius = 12 + curve();
-    
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
     path.setAttribute('class', 'mark-path o-mark');
+    path.setAttribute('cx', centerX);
+    path.setAttribute('cy', centerY);
+    path.setAttribute('rx', radiusX);
+    path.setAttribute('ry', radiusY);
+    path.setAttribute('transform', `rotate(${rotation} ${centerX} ${centerY})`);
+    path.style.fill = 'none';
+    path.style.strokeWidth = '6';
+    path.style.strokeLinecap = 'round';
     
-    path.setAttribute('d', `
-        M ${x + radius} ${y}
-        L ${x + size - radius} ${y + curve()}
-        Q ${x + size} ${y} ${x + size + curve()} ${y + radius}
-        L ${x + size + curve()} ${y + size - radius}
-        Q ${x + size} ${y + size} ${x + size - radius} ${y + size + curve()}
-        L ${x + radius} ${y + size + curve()}
-        Q ${x} ${y + size} ${x + curve()} ${y + size - radius}
-        L ${x + curve()} ${y + radius}
-        Q ${x} ${y} ${x + radius} ${y + curve()}
-    `);
+    const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animate');
+    animate.setAttribute('attributeName', 'stroke-dasharray');
+    animate.setAttribute('from', '0 200');
+    animate.setAttribute('to', '200 0');
+    animate.setAttribute('dur', '0.6s');
+    animate.setAttribute('fill', 'freeze');
+    animate.setAttribute('calcMode', 'spline');
+    animate.setAttribute('keySplines', '0.4 0 0.2 1');
     
+    path.appendChild(animate);
     svg.appendChild(path);
     cell.appendChild(svg);
 }
@@ -341,7 +401,7 @@ function updateStatus() {
             icon = playerSymbol === 'X' ? 'x' : 'o';
         } else {
             text = t.aiTurn;
-            icon = 'thinking';
+            icon = aiSymbol === 'X' ? 'x' : 'o';
             statusDisplay.classList.add('thinking');
         }
     } else {
@@ -356,9 +416,7 @@ function updateStatus() {
     
     statusText.textContent = text;
     const svg = statusDisplay.querySelector('svg');
-    if (icon === 'thinking') {
-        svg.innerHTML = '<circle cx="12" cy="12" r="10" stroke-dasharray="60" stroke-dashoffset="20"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="1s" repeatCount="indefinite"/></circle>';
-    } else if (icon === 'x') {
+    if (icon === 'x') {
         svg.innerHTML = '<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>';
     } else {
         svg.innerHTML = '<circle cx="12" cy="12" r="9"></circle>';
@@ -383,6 +441,7 @@ function checkGameEnd() {
         gameActive = false;
         let winnerText;
         let soundType = 'win';
+        let winnerSymbol = currentPlayer;
         
         if (gameMode === 'ai') {
             if (currentPlayer === playerSymbol) {
@@ -405,6 +464,14 @@ function checkGameEnd() {
         
         statusText.textContent = winnerText;
         statusDisplay.classList.remove('thinking');
+        
+        const svg = statusDisplay.querySelector('svg');
+        if (winnerSymbol === 'X') {
+            svg.innerHTML = '<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>';
+        } else {
+            svg.innerHTML = '<circle cx="12" cy="12" r="9"></circle>';
+        }
+        
         winningCondition.forEach(i => cells[i].classList.add('winning'));
         
         playSound(soundType);
@@ -412,6 +479,7 @@ function checkGameEnd() {
             createConfetti();
         }
         
+        saveSettings();
         updateScoreboard();
         return true;
     }
@@ -422,6 +490,7 @@ function checkGameEnd() {
         statusDisplay.classList.remove('thinking');
         scores.draw++;
         playSound('draw');
+        saveSettings();
         updateScoreboard();
         return true;
     }
