@@ -182,6 +182,7 @@ function setupControls() {
 function updateUI() {
     const t = translations;
     
+    document.getElementById('page-title').textContent = t.pageTitle || t.title;
     document.getElementById('settings-title').textContent = t.settings;
     document.getElementById('label-mode').textContent = t.mode;
     document.getElementById('label-symbol').textContent = t.yourSymbol;
