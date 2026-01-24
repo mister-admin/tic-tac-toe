@@ -220,6 +220,8 @@ body.dark-theme .settings-content {
 .setting-group:nth-child(3) { animation-delay: 0.1s; }
 .setting-group:nth-child(4) { animation-delay: 0.15s; }
 .setting-group:nth-child(5) { animation-delay: 0.2s; }
+.setting-group:nth-child(6) { animation-delay: 0.25s; }
+.setting-group:nth-child(7) { animation-delay: 0.3s; }
 
 @keyframes slideIn {
     to {
