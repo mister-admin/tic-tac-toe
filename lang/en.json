@@ -1,7 +1,7 @@
 {
-    "pageTitle": "Tic-Tac-Toe",
-    "title": "Tic-Tac-Toe",
-    "subtitle": "Notebook game",
+    "pageTitle": "TTTTGame",
+    "title": "TTTTGame",
+    "subtitle": "Tic-Tac-Toe",
     "settings": "Settings",
     "mode": "Game Mode",
     "ai": "vs AI",
