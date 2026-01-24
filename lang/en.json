@@ -25,5 +25,9 @@
     "player1Won": "Player 1 won",
     "player2Won": "Player 2 won",
     "drawGame": "It's a draw!",
-    "newGame": "New game"
+    "newGame": "New game",
+    "sound": "Sound",
+    "vibration": "Vibration",
+    "on": "On",
+    "off": "Off"
 }
