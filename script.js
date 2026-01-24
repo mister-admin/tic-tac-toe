@@ -11,6 +11,8 @@ let isAITurn = false;
 let translations = {};
 let languages = [];
 let versionInfo = {};
+let soundEnabled = true;
+let vibrationEnabled = true;
 
 const winningConditions = [
     [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -25,14 +27,37 @@ const statusText = document.getElementById('status-text');
 const sounds = {
     win: new Audio('sounds/win.wav'),
     draw: new Audio('sounds/draw.wav'),
-    lose: new Audio('sounds/lose.wav')
+    lose: new Audio('sounds/lose.wav'),
+    move: new Audio('sounds/move.wav')
 };
 
 function playSound(type) {
+    if (!soundEnabled) return;
     if (sounds[type]) {
         sounds[type].currentTime = 0;
         sounds[type].play().catch(e => console.log('Audio play failed:', e));
     }
+}
+
+function vibrate(pattern) {
+    if (!vibrationEnabled || !navigator.vibrate) return;
+    navigator.vibrate(pattern);
+}
+
+function vibrateClick() {
+    vibrate(15);
+}
+
+function vibrateWin() {
+    vibrate([50, 100, 50, 100, 50]);
+}
+
+function vibrateLose() {
+    vibrate([100, 50, 100, 50, 200]);
+}
+
+function vibrateDraw() {
+    vibrate([30, 30, 30]);
 }
 
 async function loadJSON(url) {
@@ -52,7 +77,9 @@ function saveSettings() {
         theme: isDarkTheme ? 'dark' : 'light',
         mode: gameMode,
         symbol: playerSymbol,
-        scores: scores
+        scores: scores,
+        sound: soundEnabled,
+        vibration: vibrationEnabled
     };
     localStorage.setItem('ticTacToeSettings', JSON.stringify(settings));
 }
@@ -68,6 +95,8 @@ function loadSettings() {
             playerSymbol = settings.symbol || playerSymbol;
             aiSymbol = playerSymbol === 'X' ? 'O' : 'X';
             if (settings.scores) scores = settings.scores;
+            soundEnabled = settings.sound !== undefined ? settings.sound : true;
+            vibrationEnabled = settings.vibration !== undefined ? settings.vibration : true;
             return true;
         } catch (e) {
             console.error('Failed to load settings:', e);
@@ -132,8 +161,9 @@ async function loadLanguage(langCode, save = true) {
 
 function getDefaultTranslations() {
     return {
-        title: "Tic-Tac-Toe",
-        subtitle: "Notebook game",
+        pageTitle: "TTTTGame",
+        title: "TTTTGame",
+        subtitle: "Tic-Tac-Toe",
         settings: "Settings",
         mode: "Game Mode",
         ai: "vs AI",
@@ -157,7 +187,11 @@ function getDefaultTranslations() {
         player1Won: "Player 1 won",
         player2Won: "Player 2 won",
         drawGame: "It's a draw!",
-        newGame: "New game"
+        newGame: "New game",
+        sound: "Sound",
+        vibration: "Vibration",
+        on: "On",
+        off: "Off"
     };
 }
 
@@ -166,7 +200,7 @@ function setupControls() {
     
     const modeContainer = document.getElementById('mode-controls');
     modeContainer.innerHTML = `
-        <button class="segment-btn ${gameMode === 'ai' ? 'active' : ''}" onclick="setMode('ai')" id="btn-ai">
+        <button class="segment-btn ${gameMode === 'ai' ? 'active' : ''}" onclick="setMode('ai'); vibrateClick()" id="btn-ai">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
                 <line x1="8" y1="21" x2="16" y2="21"></line>
@@ -174,7 +208,7 @@ function setupControls() {
             </svg>
             <span data-key="ai">${t.ai}</span>
         </button>
-        <button class="segment-btn ${gameMode === 'pvp' ? 'active' : ''}" onclick="setMode('pvp')" id="btn-pvp">
+        <button class="segment-btn ${gameMode === 'pvp' ? 'active' : ''}" onclick="setMode('pvp'); vibrateClick()" id="btn-pvp">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                 <circle cx="9" cy="7" r="4"></circle>
@@ -187,14 +221,14 @@ function setupControls() {
 
     const symbolContainer = document.getElementById('symbol-controls');
     symbolContainer.innerHTML = `
-        <button class="segment-btn ${playerSymbol === 'X' ? 'active' : ''}" onclick="setSymbol('X')" id="btn-x">
+        <button class="segment-btn ${playerSymbol === 'X' ? 'active' : ''}" onclick="setSymbol('X'); vibrateClick()" id="btn-x">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
             <span>X</span>
         </button>
-        <button class="segment-btn ${playerSymbol === 'O' ? 'active' : ''}" onclick="setSymbol('O')" id="btn-o">
+        <button class="segment-btn ${playerSymbol === 'O' ? 'active' : ''}" onclick="setSymbol('O'); vibrateClick()" id="btn-o">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
                 <circle cx="12" cy="12" r="9"></circle>
             </svg>
@@ -204,7 +238,7 @@ function setupControls() {
 
     const themeContainer = document.getElementById('theme-controls');
     themeContainer.innerHTML = `
-        <button class="segment-btn ${!isDarkTheme ? 'active' : ''}" onclick="setTheme('light')" id="btn-light">
+        <button class="segment-btn ${!isDarkTheme ? 'active' : ''}" onclick="setTheme('light'); vibrateClick()" id="btn-light">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="5"></circle>
                 <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -218,7 +252,7 @@ function setupControls() {
             </svg>
             <span data-key="light">${t.light}</span>
         </button>
-        <button class="segment-btn ${isDarkTheme ? 'active' : ''}" onclick="setTheme('dark')" id="btn-dark">
+        <button class="segment-btn ${isDarkTheme ? 'active' : ''}" onclick="setTheme('dark'); vibrateClick()" id="btn-dark">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
@@ -226,10 +260,52 @@ function setupControls() {
         </button>
     `;
 
+    const soundContainer = document.getElementById('sound-controls');
+    soundContainer.innerHTML = `
+        <button class="segment-btn ${soundEnabled ? 'active' : ''}" onclick="setSound(true); vibrateClick()" id="btn-sound-on">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <span data-key="on">${t.on}</span>
+        </button>
+        <button class="segment-btn ${!soundEnabled ? 'active' : ''}" onclick="setSound(false); vibrateClick()" id="btn-sound-off">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            <span data-key="off">${t.off}</span>
+        </button>
+    `;
+
+    const vibrationContainer = document.getElementById('vibration-controls');
+    vibrationContainer.innerHTML = `
+        <button class="segment-btn ${vibrationEnabled ? 'active' : ''}" onclick="setVibration(true); vibrateClick()" id="btn-vib-on">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2a3 3 0 0 0-3 3v14a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                <path d="M12 22v-3"></path>
+                <path d="M8 8v8"></path>
+                <path d="M16 8v8"></path>
+                <path d="M4 10v4"></path>
+                <path d="M20 10v4"></path>
+            </svg>
+            <span data-key="on">${t.on}</span>
+        </button>
+        <button class="segment-btn ${!vibrationEnabled ? 'active' : ''}" onclick="setVibration(false); vibrateClick()" id="btn-vib-off">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2a3 3 0 0 0-3 3v14a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                <path d="M12 22v-3"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+            <span data-key="off">${t.off}</span>
+        </button>
+    `;
+
     const langContainer = document.getElementById('lang-controls');
     langContainer.innerHTML = languages.map(lang => `
         <button class="segment-btn ${currentLang === lang.code ? 'active' : ''}" 
-                onclick="changeLanguage('${lang.code}')" 
+                onclick="changeLanguage('${lang.code}'); vibrateClick()" 
                 id="btn-${lang.code}">
             ${lang.code.toUpperCase()}
         </button>
@@ -244,6 +320,8 @@ function updateUI() {
     document.getElementById('label-mode').textContent = t.mode;
     document.getElementById('label-symbol').textContent = t.yourSymbol;
     document.getElementById('label-theme').textContent = t.theme;
+    document.getElementById('label-sound').textContent = t.sound;
+    document.getElementById('label-vibration').textContent = t.vibration;
     document.getElementById('label-lang').textContent = t.language;
     document.getElementById('title').textContent = t.title;
     document.getElementById('subtitle').textContent = t.subtitle;
@@ -257,6 +335,7 @@ function updateUI() {
 function toggleSettings() {
     const modal = document.getElementById('settingsModal');
     modal.classList.toggle('active');
+    vibrateClick();
 }
 
 function closeSettingsOnBackdrop(event) {
@@ -268,6 +347,19 @@ function setTheme(theme) {
     document.body.classList.toggle('dark-theme', isDarkTheme);
     setupControls();
     updateUI();
+    saveSettings();
+}
+
+function setSound(enabled) {
+    soundEnabled = enabled;
+    setupControls();
+    saveSettings();
+}
+
+function setVibration(enabled) {
+    vibrationEnabled = enabled;
+    if (enabled) vibrate(20);
+    setupControls();
     saveSettings();
 }
 
@@ -310,6 +402,7 @@ function handleCellClick(event) {
     if (isNaN(index) || board[index] !== '') return;
     if (gameMode === 'ai' && currentPlayer !== playerSymbol) return;
 
+    vibrateClick();
     makeMove(clickedCell, index);
     
     if (gameActive && gameMode === 'ai') {
@@ -326,6 +419,7 @@ function makeMove(cell, index) {
     board[index] = currentPlayer;
     cell.classList.add('occupied');
     currentPlayer === 'X' ? drawX(cell) : drawO(cell);
+    playSound('move');
     
     if (!checkGameEnd() && gameActive) {
         currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
@@ -365,28 +459,15 @@ function drawO(cell) {
     const radiusY = 22 + (Math.random() - 0.5) * 4;
     const rotation = (Math.random() - 0.5) * 10;
     
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-    path.setAttribute('class', 'mark-path o-mark');
-    path.setAttribute('cx', centerX);
-    path.setAttribute('cy', centerY);
-    path.setAttribute('rx', radiusX);
-    path.setAttribute('ry', radiusY);
-    path.setAttribute('transform', `rotate(${rotation} ${centerX} ${centerY})`);
-    path.style.fill = 'none';
-    path.style.strokeWidth = '6';
-    path.style.strokeLinecap = 'round';
+    const ellipse = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+    ellipse.setAttribute('class', 'mark-path o-mark');
+    ellipse.setAttribute('cx', centerX);
+    ellipse.setAttribute('cy', centerY);
+    ellipse.setAttribute('rx', radiusX);
+    ellipse.setAttribute('ry', radiusY);
+    ellipse.setAttribute('transform', `rotate(${rotation} ${centerX} ${centerY})`);
     
-    const animate = document.createElementNS('http://www.w3.org/2000/svg', 'animate');
-    animate.setAttribute('attributeName', 'stroke-dasharray');
-    animate.setAttribute('from', '0 200');
-    animate.setAttribute('to', '200 0');
-    animate.setAttribute('dur', '0.6s');
-    animate.setAttribute('fill', 'freeze');
-    animate.setAttribute('calcMode', 'spline');
-    animate.setAttribute('keySplines', '0.4 0 0.2 1');
-    
-    path.appendChild(animate);
-    svg.appendChild(path);
+    svg.appendChild(ellipse);
     cell.appendChild(svg);
 }
 
@@ -447,10 +528,12 @@ function checkGameEnd() {
             if (currentPlayer === playerSymbol) {
                 winnerText = t.youWon;
                 scores.p1++;
+                vibrateWin();
             } else {
                 winnerText = t.aiWon;
                 scores.p2++;
                 soundType = 'lose';
+                vibrateLose();
             }
         } else {
             if (currentPlayer === 'X') {
@@ -460,6 +543,7 @@ function checkGameEnd() {
                 winnerText = t.player2Won;
                 scores.p2++;
             }
+            vibrateWin();
         }
         
         statusText.textContent = winnerText;
@@ -490,6 +574,7 @@ function checkGameEnd() {
         statusDisplay.classList.remove('thinking');
         scores.draw++;
         playSound('draw');
+        vibrateDraw();
         saveSettings();
         updateScoreboard();
         return true;
@@ -587,6 +672,7 @@ function resetGame() {
     } else {
         updateStatus();
     }
+    vibrateClick();
 }
 
 init();
