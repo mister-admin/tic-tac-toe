@@ -86,10 +86,10 @@ MIT License — свободное использование и модифик�
 ├── manifest.json         # PWA manifest
 ├── icon512.png           # App icon
 ├── sounds/               # Sound effects
-│ ├── win.wav
-│ ├── lose.wav
-│ ├── draw.wav
-│ └── move.wav
+│   ├── win.wav
+│   ├── lose.wav
+│   ├── draw.wav
+│   └── move.wav
 └── lang/                 # Localization files
     ├── languages.json
     ├── en.json
