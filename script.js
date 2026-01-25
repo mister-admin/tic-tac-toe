@@ -13,6 +13,7 @@ let languages = [];
 let versionInfo = {};
 let soundEnabled = true;
 let vibrationEnabled = true;
+let isInitializing = true;
 
 const winningConditions = [
     [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -147,6 +148,18 @@ async function init() {
     cells.forEach(cell => cell.addEventListener('click', handleCellClick));
     
     updateScoreboard();
+    
+    if (gameMode === 'ai' && playerSymbol === 'O') {
+        isAITurn = true;
+        updateStatus();
+        setTimeout(() => {
+            makeAIMove();
+            isAITurn = false;
+            isInitializing = false;
+        }, 800);
+    } else {
+        isInitializing = false;
+    }
 }
 
 async function loadLanguage(langCode, save = true) {
@@ -395,7 +408,7 @@ function updateScoreboard() {
 }
 
 function handleCellClick(event) {
-    if (!gameActive || isAITurn) return;
+    if (!gameActive || isAITurn || isInitializing) return;
     const clickedCell = event.target.closest('.cell');
     if (!clickedCell) return;
     const index = parseInt(clickedCell.dataset.index);
