@@ -80,17 +80,17 @@ MIT License — свободное использование и модифик�
 🗂️ Project Structure
 
 ```
-├── index.html # Home
-├── styles.css # Styles
-├── script.js # Game logic
-├── manifest.json # PWA manifest
-├── icon512.png # App icon
-├── sounds/ # Sound effects
+├── index.html         					# Home
+├── styles.css         					# Styles
+├── script.js         						# Game logic
+├── manifest.json         	# PWA manifest
+├── icon512.png         			# App icon
+├── sounds/         								# Sound effects
 │ ├── win.wav
 │ ├── lose.wav
 │ ├── draw.wav
 │ └── move.wav
-└── lang/ # Localization files
+└── lang/        												# Localization files
 ├── languages.json
 ├── en.json
 └── ru.json
