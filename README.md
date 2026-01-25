@@ -1,43 +1,92 @@
-# Крестики-нолики
+```markdown
+# TTTTGame
 
-Это классическая игра в крестики-нолики с современным интерфейсом и плавными анимациями.
+Классическая игра в крестики-нолики с искусственным интеллектом. Classic tic-tac-toe game with AI.
 
-**[Играть онлайн](https://mister-admin.github.io/tic-tac-toe/)**
+![Game Screenshot](screenshot.png)
 
-## Особенности:
+## 🎮 Особенности / Features
 
-* Игра против компьютера или вдвоём
-* Автоопределение языка (русский/английский) и темы (светлая/тёмная)
-* Настройки скрыты и доступны по кнопке в меню
-* Переработанный дизайн в стиле *Liquid Glass* с анимированными иконками
-* Раздел «Информация» с версией игры, автором и ссылкой на исходный код
+- **🤖 Режим против ИИ** — играйте против компьютера с умным алгоритмом
+- **👥 Режим 1 на 1** — играйте с другом на одном устройстве
+- **🎨 Две темы** — светлая и тёмная
+- **🌍 Мультиязычность** — поддержка русского и английского языков
+- **🔊 Звуковые эффекты** — приятные звуки ходов и окончания игры
+- **📳 Виброотклик** — тактильная обратная связь при действиях
+- **💾 Автосохранение** — настройки и счёт сохраняются между сессиями
+- **📱 PWA** — установите как приложение на телефон или компьютер
 
-## Как играть:
+## 🚀 Быстрый старт
 
-1. Выберите режим игры.
-2. Определите, за кого будете играть (X или O).
-3. Делайте ходы, нажимая на клетки поля.
-4. Наслаждайтесь современной версией классической игры!
+Откройте `index.html` в браузере или разверните на любом веб-сервере.
+
+```bash
+# Локальный сервер для разработки
+python -m http.server 8000
+# или
+npx serve .
+```
+
+🗂️ Структура проекта
+
+```
+├── index.html          # Главная страница
+├── styles.css          # Стили
+├── script.js           # Логика игры
+├── manifest.json       # PWA манифест
+├── icon512.png         # Иконка приложения
+├── sounds/             # Звуковые эффекты
+│   ├── win.wav
+│   ├── lose.wav
+│   ├── draw.wav
+│   └── move.wav
+└── lang/               # Файлы локализации
+    ├── languages.json
+    ├── en.json
+    └── ru.json
+```
+
+🎯 Управление
+
+Действие	Описание	
+Клик по ячейке	Сделать ход	
+Кнопка настроек	Открыть меню настроек	
+New Game	Начать новую игру	
+
+⚙️ Настройки
+
+В меню настроек можно изменить:
+
+- Режим игры — против ИИ или 1 на 1
+- Ваш символ — X или O (в режиме против ИИ)
+- Тема — светлая или тёмная
+- Звук — включить/выключить
+- Вибрация — включить/выключить
+- Язык — русский или английский
+
+🛠️ Технологии
+
+- HTML5
+- CSS3 (CSS Variables, Grid, Flexbox, Animations)
+- Vanilla JavaScript (ES6+)
+- Web Audio API
+- Vibration API
+- LocalStorage API
+- Service Workers (PWA)
+
+📱 Совместимость
+
+- Chrome/Edge 80+
+- Firefox 75+
+- Safari 13+
+- Мобильные браузеры iOS/Android
+
+📝 Лицензия
+
+MIT License — свободное использование и модификация.
 
 ---
 
-# Tic-Tac-Toe
+Made with ♥️ by Mr. Admin
 
-A classic tic-tac-toe game with a modern interface and smooth animations.
-
-**[Play online](https://mister-admin.github.io/tic-tac-toe/)**
-
-## Features:
-
-* Play against the computer or with a friend
-* Automatic detection of language (English/Russian) and theme (light/dark)
-* Settings are hidden by default and accessible from the menu
-* Redesigned UI in *Liquid Glass* style with animated icons
-* "Information" section with version, author, and source code link
-
-## How to play:
-
-1. Select the game mode.
-2. Choose your side (X or O).
-3. Click a square to make a move.
-4. Enjoy the modern take on a timeless game!
+```
